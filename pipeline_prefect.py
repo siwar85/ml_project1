@@ -138,6 +138,24 @@ def run_api():
     )
 
 
+@task(name="Lancement de l'interface MLflow")
+def run_mlflow_ui():
+    run_command(
+        [
+            sys.executable,
+            "-m",
+            "mlflow",
+            "ui",
+            "--backend-store-uri",
+            "sqlite:///mlflow.db",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            "5000",
+        ]
+    )
+
+
 # ===== TASK : NETTOYAGE =====
 
 
@@ -205,6 +223,11 @@ def api_flow():
     run_api()
 
 
+@flow(name="mlflow")
+def mlflow_flow():
+    run_mlflow_ui()
+
+
 @flow(name="all")
 def all_flow():
     fetch_project()
@@ -225,6 +248,7 @@ FLOWS = {
     "clean": clean_flow,
     "all": all_flow,
     "api": api_flow,
+    "mlflow": mlflow_flow,
 }
 
 

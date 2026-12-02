@@ -5,3 +5,6 @@ __pycache__/
 nohup.out
 *.bak*
 projet_clone/
+mlflow.db
+mlruns/
+mlartifacts/

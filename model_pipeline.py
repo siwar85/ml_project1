@@ -131,3 +131,50 @@ def predict_model(model, features):
         raise ValueError(f"Caractéristiques manquantes : {', '.join(missing)}")
     row = pd.DataFrame([features])[columns]
     return int(model.predict(row)[0])
+
+
+MLFLOW_TRACKING_URI = "sqlite:///mlflow.db"
+MLFLOW_EXPERIMENT = "churn_modelling"
+MLFLOW_MODEL_NAME = "churn_random_forest"
+
+
+def log_to_mlflow(model, x_test, y_test, model_path=None):
+    """Enregistre hyperparamètres, métriques, modèle et artefact dans MLflow."""
+    import os
+
+    import mlflow
+    import mlflow.sklearn
+    from sklearn.metrics import (
+        accuracy_score,
+        f1_score,
+        precision_score,
+        recall_score,
+    )
+
+    mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
+    mlflow.set_experiment(MLFLOW_EXPERIMENT)
+
+    predictions = model.predict(x_test)
+
+    with mlflow.start_run() as run:
+        # Hyperparamètres
+        mlflow.log_param("model_type", type(model).__name__)
+        for name, value in model.get_params().items():
+            mlflow.log_param(name, value)
+
+        # Métriques
+        mlflow.log_metric("accuracy", accuracy_score(y_test, predictions))
+        mlflow.log_metric("precision", precision_score(y_test, predictions))
+        mlflow.log_metric("recall", recall_score(y_test, predictions))
+        mlflow.log_metric("f1_score", f1_score(y_test, predictions))
+
+        # Modèle (visible aussi dans l'onglet Models)
+        mlflow.sklearn.log_model(
+            model, "model", registered_model_name=MLFLOW_MODEL_NAME
+        )
+
+        # Artefact : le fichier du modèle sauvegardé
+        if model_path and os.path.exists(model_path):
+            mlflow.log_artifact(model_path)
+
+        print(f"Run MLflow enregistré : {run.info.run_id}")
