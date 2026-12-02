@@ -122,6 +122,22 @@ def predict_task():
         print(f"Client {index} : {result}")
 
 
+@task(name="Lancement de l'API FastAPI")
+def run_api():
+    run_command(
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "app:app",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            "8000",
+        ]
+    )
+
+
 # ===== TASK : NETTOYAGE =====
 
 
@@ -184,6 +200,11 @@ def clean_flow():
     clean_files()
 
 
+@flow(name="api")
+def api_flow():
+    run_api()
+
+
 @flow(name="all")
 def all_flow():
     fetch_project()
@@ -203,6 +224,7 @@ FLOWS = {
     "predict": predict_flow,
     "clean": clean_flow,
     "all": all_flow,
+    "api": api_flow,
 }
 
 

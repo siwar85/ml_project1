@@ -119,3 +119,15 @@ def load_model(path="classifier.joblib"):
     model = joblib.load(path)
     print(f"Modèle chargé depuis : {path}")
     return model
+
+
+def predict_model(model, features):
+    """Prédit la classe (0 = reste client, 1 = quitte la banque) à partir d'un dict."""
+    import pandas as pd
+
+    columns = list(model.feature_names_in_)
+    missing = [name for name in columns if name not in features]
+    if missing:
+        raise ValueError(f"Caractéristiques manquantes : {', '.join(missing)}")
+    row = pd.DataFrame([features])[columns]
+    return int(model.predict(row)[0])
