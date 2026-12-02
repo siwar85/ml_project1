@@ -9,6 +9,11 @@ from model_pipeline import load_model, predict_model
 
 MODEL_PATH = "classifier.joblib"
 
+MESSAGES = {
+    0: "Le client va rester à la banque.",
+    1: "Attention : le client risque de quitter la banque.",
+}
+
 app = FastAPI(title="API Churn Modelling", version="1.0")
 
 # Chargement du modèle entraîné depuis le disque, une seule fois au démarrage
@@ -27,7 +32,7 @@ def predict(features: dict):
     Effectue une prédiction en fonction des caractéristiques fournies.
 
     Args: features (dict): dictionnaire contenant les caractéristiques du client.
-    Returns: dict: {"prediction": 0 ou 1} (1 = le client risque de partir).
+    Returns: dict: la prédiction (0 ou 1) et un message explicatif.
     Raises: HTTPException: si une erreur survient pendant la prédiction.
     """
     try:
@@ -36,4 +41,4 @@ def predict(features: dict):
         raise HTTPException(status_code=422, detail=str(error)) from error
     except Exception as error:
         raise HTTPException(status_code=500, detail=str(error)) from error
-    return {"prediction": prediction}
+    return {"prediction": prediction, "message": MESSAGES[prediction]}
