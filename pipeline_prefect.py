@@ -20,6 +20,10 @@ PROJECT_FILES = ["model_pipeline.py", "main.py", "pipeline_prefect.py"]
 TEST_FILE = "test_model_pipeline.py"
 REPO_URL = "https://github.com/siwar85/ml_project1.git"
 CLONE_DIR = "projet_clone"
+DH_USER = "siwar85"
+IMAGE_NAME = "soltanisiwar_das8_mlops"
+IMAGE_TAG = f"{DH_USER}/{IMAGE_NAME}:latest"
+CONTAINER_NAME = "api_churn"
 
 
 def run_command(command):
@@ -156,6 +160,33 @@ def run_mlflow_ui():
     )
 
 
+# ===== TASKS : DOCKER =====
+
+
+@task(name="Docker : construction de l'image")
+def docker_build():
+    run_command(["docker", "build", "-t", IMAGE_NAME, "-t", IMAGE_TAG, "."])
+
+
+@task(name="Docker : push sur Docker Hub")
+def docker_push():
+    run_command(["docker", "push", IMAGE_TAG])
+
+
+@task(name="Docker : lancement du conteneur")
+def docker_run():
+    # Supprime un ancien conteneur du même nom (sans erreur s'il n'existe pas)
+    subprocess.run(
+        ["docker", "rm", "-f", CONTAINER_NAME],
+        check=False,
+        capture_output=True,
+    )
+    run_command(
+        ["docker", "run", "-d", "--name", CONTAINER_NAME, "-p", "8000:8000", IMAGE_TAG]
+    )
+    print("API disponible sur http://127.0.0.1:8000/docs")
+
+
 # ===== TASK : NETTOYAGE =====
 
 
@@ -218,6 +249,14 @@ def clean_flow():
     clean_files()
 
 
+@flow(name="cd")
+def cd_flow():
+    test_flow()
+    docker_build()
+    docker_push()
+    docker_run()
+
+
 @flow(name="api")
 def api_flow():
     run_api()
@@ -249,6 +288,7 @@ FLOWS = {
     "all": all_flow,
     "api": api_flow,
     "mlflow": mlflow_flow,
+    "cd": cd_flow,
 }
 
 

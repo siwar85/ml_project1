@@ -6,6 +6,7 @@ from prefect.schedules import Cron
 from pipeline_prefect import (
     all_flow,
     api_flow,
+    cd_flow,
     clean_flow,
     code_flow,
     evaluate_flow,
@@ -44,4 +45,5 @@ if __name__ == "__main__":
         prepare_flow.to_deployment(name="ml-pipeline-prepare", tags=["data", "mlops"]),
         test_flow.to_deployment(name="ml-pipeline-test", tags=["testing", "mlops"]),
         train_flow.to_deployment(name="ml-pipeline-train", tags=["training", "mlops"]),
+        cd_flow.to_deployment(name="ml-pipeline-cd", tags=["cd", "docker", "mlops"]),
     )
