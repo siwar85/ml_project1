@@ -9,8 +9,8 @@ WORKDIR /app
 COPY requirements-api.txt .
 RUN pip install --no-cache-dir -r requirements-api.txt
 
-# Code de l'API et modèle entraîné (artefact enregistré aussi dans MLflow)
-COPY app.py model_pipeline.py classifier.joblib ./
+# Code de l'API, modèle entraîné et interface web
+COPY app.py model_pipeline.py classifier.joblib ui.html client_exemple.json ./
 
 EXPOSE 8000
 

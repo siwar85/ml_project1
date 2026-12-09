@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Churn Modelling - Prédiction</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; background: #f3f5f9; margin: 0; color: #1f2937; }
+  header { background: #1e3a5f; color: #fff; padding: 22px; text-align: center; }
+  header p { margin: 6px 0 0; font-size: 14px; opacity: .85; }
+  main { max-width: 780px; margin: 24px auto; padding: 0 16px; }
+  .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+  input { width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #cbd5e1;
+          border-radius: 6px; font-size: 14px; }
+  .actions { margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap; }
+  button { padding: 11px 18px; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; }
+  .primary { background: #1e3a5f; color: #fff; }
+  .secondary { background: #e2e8f0; color: #1f2937; }
+  #result { margin-top: 22px; padding: 16px; border-radius: 10px; display: none; font-size: 17px; }
+  .ok { background: #dcfce7; color: #166534; }
+  .risk { background: #fee2e2; color: #991b1b; }
+  .err { background: #fef9c3; color: #854d0e; }
+  footer { text-align: center; font-size: 12px; color: #6b7280; margin: 18px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Prédiction de départ des clients</h1>
+  <p>Modèle Random Forest - Churn Modelling</p>
+</header>
+<main>
+  <div class="card">
+    <div class="grid" id="grid"></div>
+    <div class="actions">
+      <button class="primary" onclick="predict()">Prédire</button>
+      <button class="secondary" onclick="fillExample('reste')">Exemple : client fidèle</button>
+      <button class="secondary" onclick="fillExample('part')">Exemple : client à risque</button>
+    </div>
+    <div id="result"></div>
+  </div>
+  <footer>API REST : <a href="/docs">documentation Swagger</a></footer>
+</main>
+<script>
+  let examples = {};
+
+  async function init() {
+    const response = await fetch('/features');
+    const data = await response.json();
+    examples = data.example || {};
+    const grid = document.getElementById('grid');
+    data.features.forEach(function (name) {
+      const div = document.createElement('div');
+      const label = document.createElement('label');
+      label.textContent = name;
+      label.htmlFor = 'f_' + name;
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.step = 'any';
+      input.id = 'f_' + name;
+      input.name = name;
+      div.appendChild(label);
+      div.appendChild(input);
+      grid.appendChild(div);
+    });
+    fillExample('reste');
+  }
+
+  function fillExample(key) {
+    const values = examples[key];
+    if (!values) { return; }
+    Object.keys(values).forEach(function (name) {
+      const input = document.getElementById('f_' + name);
+      if (input) { input.value = values[name]; }
+    });
+  }
+
+  async function predict() {
+    const box = document.getElementById('result');
+    const payload = {};
+    let complete = true;
+    document.querySelectorAll('#grid input').forEach(function (input) {
+      if (input.value === '') { complete = false; }
+      payload[input.name] = parseFloat(input.value);
+    });
+    box.style.display = 'block';
+    if (!complete) {
+      box.className = 'err';
+      box.textContent = 'Veuillez remplir tous les champs.';
+      return;
+    }
+    try {
+      const response = await fetch('/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        box.className = 'err';
+        box.textContent = 'Erreur : ' + (data.detail || response.status);
+        return;
+      }
+      box.className = data.prediction === 1 ? 'risk' : 'ok';
+      box.textContent = (data.prediction === 1 ? '⚠️ ' : '✅ ') + data.message;
+    } catch (error) {
+      box.className = 'err';
+      box.textContent = "Impossible de joindre l'API.";
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>

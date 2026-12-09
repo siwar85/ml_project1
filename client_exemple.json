@@ -1,0 +1,24 @@
+{
+  "reste": {
+    "CreditScore": 550.0,
+    "Gender": 1.0,
+    "Age": 47.0,
+    "Tenure": 2.0,
+    "Balance": 0.0,
+    "NumOfProducts": 2.0,
+    "HasCrCard": 1.0,
+    "IsActiveMember": 1.0,
+    "EstimatedSalary": 97057.28
+  },
+  "part": {
+    "CreditScore": 563.0,
+    "Gender": 0.0,
+    "Age": 46.0,
+    "Tenure": 8.0,
+    "Balance": 106171.68,
+    "NumOfProducts": 1.0,
+    "HasCrCard": 1.0,
+    "IsActiveMember": 0.0,
+    "EstimatedSalary": 163145.5
+  }
+}
